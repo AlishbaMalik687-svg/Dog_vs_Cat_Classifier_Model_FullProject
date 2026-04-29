@@ -1,0 +1,156 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+}
+
+/* Header */
+.header { text-align: center; margin-bottom: 35px; }
+.header-icons { font-size: 40px; margin-bottom: 10px; }
+.header-icons span { font-size: 20px; color: rgba(255,255,255,0.5); margin: 0 10px; }
+.header h1 { color: #fff; font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.header p { color: rgba(255,255,255,0.5); font-size: 14px; }
+
+/* Upload Box */
+.upload-box {
+    border: 2px dashed rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.upload-box:hover { border-color: #e94560; background: rgba(233,69,96,0.05); }
+.upload-box.dragover { border-color: #e94560; background: rgba(233,69,96,0.1); }
+
+.upload-icon { font-size: 48px; margin-bottom: 15px; }
+.upload-content p { color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+.upload-content span { color: rgba(255,255,255,0.3); font-size: 13px; }
+
+.browse-btn {
+    background: rgba(233,69,96,0.2);
+    border: 1px solid #e94560;
+    color: #e94560;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    margin: 12px 0;
+    transition: all 0.3s;
+    display: block;
+    margin: 12px auto;
+}
+.browse-btn:hover { background: #e94560; color: white; }
+
+.format-text { color: rgba(255,255,255,0.3) !important; font-size: 12px !important; margin-top: 8px !important; }
+
+.preview-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    position: absolute;
+    top: 0; left: 0;
+}
+
+/* Buttons */
+.predict-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #e94560, #c62a47);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+}
+.predict-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233,69,96,0.4); }
+.predict-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Result */
+.result-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 16px;
+}
+.result-emoji { font-size: 64px; margin-bottom: 12px; }
+.result-card h2 { color: #fff; font-size: 32px; margin-bottom: 24px; }
+
+.confidence-labels { display: flex; justify-content: space-between; color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 8px; }
+
+.confidence-bar {
+    background: rgba(255,255,255,0.1);
+    border-radius: 50px;
+    height: 12px;
+    overflow: hidden;
+}
+.confidence-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #4facfe, #e94560);
+    transition: width 1s ease;
+}
+.confidence-text { color: rgba(255,255,255,0.6); font-size: 14px; margin-top: 10px; }
+
+.reset-btn {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    color: rgba(255,255,255,0.7);
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.reset-btn:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.4); }
+
+/* Loading */
+.loading { text-align: center; padding: 30px; }
+.spinner {
+    width: 50px; height: 50px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: #e94560;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading p { color: rgba(255,255,255,0.6); }
+
+.hidden { display: none !important; }

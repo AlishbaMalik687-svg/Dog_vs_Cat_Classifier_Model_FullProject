@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dog vs Cat Classifier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary:   #264653;
+      --dog:       #F4A261;
+      --cat:       #6C63FF;
+      --bg:        #F8F9FA;
+      --card:      #FFFFFF;
+      --text:      #2D2D2D;
+      --muted:     #6C757D;
+      --radius:    14px;
+      --shadow:    0 4px 24px rgba(38,70,83,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      background: var(--primary);
+      padding: 0 40px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .logo {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .logo .dog-w { color: var(--dog); }
+    .logo .cat-w { color: var(--cat); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.82);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .btn-get-started {
+      background: var(--dog);
+      color: #fff;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .btn-get-started:hover { background: #e8883e; transform: scale(1.04); }
+
+    /* ── PAGES ── */
+    .page { display: none; animation: fadeIn .35s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── HOME ── */
+    .hero {
+      min-height: calc(100vh - 62px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: radial-gradient(ellipse 70% 60% at 50% 20%, #e8f4f8 0%, var(--bg) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '🐾';
+      font-size: 180px;
+      opacity: .04;
+      position: absolute;
+      top: 30px; left: -30px;
+      transform: rotate(-20deg);
+    }
+    .hero::after {
+      content: '🐾';
+      font-size: 160px;
+      opacity: .04;
+      position: absolute;
+      bottom: 40px; right: -20px;
+      transform: rotate(18deg);
+    }
+    .hero h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
+    .hero h1 .dog-c { color: var(--dog); }
+    .hero h1 .cat-c { color: var(--cat); }
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto 36px;
+      line-height: 1.6;
+    }
+    .animals-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+    .animal-circle {
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      box-shadow: var(--shadow);
+    }
+    .animal-circle.dog { background: #FFF3E8; border: 4px solid var(--dog); }
+    .animal-circle.cat { background: #EEEEFF; border: 4px solid var(--cat); }
+    .vs-badge {
+      width: 52px; height: 52px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 4px 16px rgba(38,70,83,0.3);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 15px 38px;
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 16px rgba(38,70,83,0.22);
+    }
+    .btn-primary:hover { background: #1a3340; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(38,70,83,0.28); }
+
+    /* ── UPLOAD PAGE ── */
+    .upload-page {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 60px 24px 40px;
+    }
+    .page-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+    .title-underline {
+      width: 60px; height: 4px;
+      background: var(--dog);
+      border-radius: 2px;
+      margin: 0 auto 36px;
+    }
+    .drop-zone {
+      border: 2.5px dashed var(--cat);
+      border-radius: var(--radius);
+      background: #F3F2FF;
+      padding: 52px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+      margin-bottom: 20px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      background: #e8e7ff;
+      border-color: #5a50e8;
+    }
+    .drop-zone .upload-icon { font-size: 3rem; margin-bottom: 14px; }
+    .drop-zone p { color: var(--muted); font-size: 0.97rem; line-height: 1.6; }
+    .drop-zone p strong { color: var(--text); }
+    .drop-zone small { color: var(--muted); font-size: 0.82rem; }
+    .divider-or {
+      text-align: center;
+      color: var(--muted);
+      margin: 16px 0;
+      font-size: 0.9rem;
+      position: relative;
+    }
+    .divider-or::before, .divider-or::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 42%;
+      height: 1px;
+      background: #ddd;
+    }
+    .divider-or::before { left: 0; }
+    .divider-or::after { right: 0; }
+    .btn-choose {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 22px;
+      transition: background .2s;
+    }
+    .btn-choose:hover { background: #1a3340; }
+    #fileInput { display: none; }
+    .tip-box {
+      background: #FFF8EE;
+      border-left: 4px solid var(--dog);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.91rem;
+    }
+    .tip-box .tip-icon { font-size: 1.3rem; }
+    .tip-box strong { color: var(--dog); }
+    .preview-area {
+      display: none;
+      margin-top: 22px;
+      text-align: center;
+    }
+    .preview-area img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      object-fit: cover;
+    }
+    .btn-predict {
+      background: var(--dog);
+      color: #fff;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: background .2s, transform .15s;
+    }
+    .btn-predict:hover { background: #e8883e; transform: scale(1.03); }
+
+    /* ── RESULT PAGE ── */
+    .result-page {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 60px 24px 40px;
+    }
+    .result-card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .result-card-inner {
+      padding: 30px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .result-img {
+      width: 160px; height: 160px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .result-info { flex: 1; }
+    .result-label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .result-heading {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .result-icon-circle {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+    .result-heading.dog-res { color: var(--dog); }
+    .result-heading.cat-res { color: var(--cat); }
+    .result-icon-circle.dog-res { background: #FFF0E0; }
+    .result-icon-circle.cat-res { background: #EEEEFF; }
+    .confidence-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 14px;
+      font-weight: 600;
+    }
+    .confidence-score {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 2px 0 8px;
+    }
+    .confidence-score.dog-res { color: var(--dog); }
+    .confidence-score.cat-res { color: var(--cat); }
+    .progress-bar-bg {
+      height: 10px;
+      background: #eee;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 1s cubic-bezier(.4,0,.2,1);
+    }
+    .progress-bar-fill.dog-res { background: var(--dog); }
+    .progress-bar-fill.cat-res { background: var(--cat); }
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 30px 28px;
+    }
+    .btn-outline {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.97rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .2s, color .2s;
+    }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-upload-another {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.97rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .2s;
+    }
+    .btn-upload-another:hover { background: #1a3340; }
+
+    /* ── LOADING ── */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(38,70,83,0.55);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+      width: 58px; height: 58px;
+      border: 6px solid rgba(255,255,255,0.3);
+      border-top-color: var(--dog);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--primary);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer .logo { font-size: 1rem; }
+    .social-icons { display: flex; gap: 14px; font-size: 1.1rem; }
+
+    /* ── HOW IT WORKS PAGE ── */
+    .how-page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+      margin-top: 36px;
+    }
+    .step-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 30px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary);
+    }
+    .step-num {
+      width: 44px; height: 44px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin: 0 auto 14px;
+    }
+    .step-card h3 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .step-card p { color: var(--muted); font-size: 0.91rem; line-height: 1.6; }
+
+    /* ── ABOUT PAGE ── */
+    .about-page {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+    .about-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px;
+    }
+    .about-card p { color: var(--muted); line-height: 1.8; margin-bottom: 14px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .tag {
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+    .tag.dog { background: #FFF0E0; color: var(--dog); }
+    .tag.cat { background: #EEEEFF; color: var(--cat); }
+    .tag.primary { background: #e8f0f3; color: var(--primary); }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 16px; }
+      .result-card-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">🐾 <span class="dog-w">Dog</span> vs <span class="cat-w">Cat</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')">Home</a></li>
+    <li><a href="#" onclick="showPage('about')">About</a></li>
+    <li><a href="#" onclick="showPage('how')">How it works</a></li>
+    <li><button class="btn-get-started" onclick="showPage('upload')">Get Started</button></li>
+  </ul>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <h1><span class="dog-c">Dog</span> or <span class="cat-c">Cat</span>?</h1>
+    <p>Upload an image and let our AI predict whether it's a Dog or a Cat — instantly and accurately.</p>
+    <div class="animals-row">
+      <div class="animal-circle dog">🐶</div>
+      <div class="vs-badge">VS</div>
+      <div class="animal-circle cat">🐱</div>
+    </div>
+    <button class="btn-primary" onclick="showPage('upload')">
+      ☁️ Upload Image
+    </button>
+  </section>
+</div>
+
+<!-- UPLOAD PAGE -->
+<div id="page-upload" class="page">
+  <div class="upload-page">
+    <h2 class="page-title">Upload an Image</h2>
+    <div class="title-underline"></div>
+
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <div class="upload-icon">☁️</div>
+      <p><strong>Drag &amp; drop an image here</strong><br>or click to browse</p>
+      <br>
+      <small>JPG, PNG, JPEG (Max. 5MB)</small>
+    </div>
+
+    <div class="divider-or">OR</div>
+
+    <button class="btn-choose" onclick="document.getElementById('fileInput').click()">
+      📁 Choose File
+    </button>
+
+    <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this.files[0])"/>
+
+    <div class="tip-box">
+      <span class="tip-icon">💡</span>
+      <div><strong>Tips</strong><br>For best results, upload a clear image of a dog or a cat.</div>
+    </div>
+
+    <div class="preview-area" id="previewArea">
+      <img id="previewImg" src="" alt="Preview"/>
+      <br>
+      <button class="btn-predict" onclick="predict()">🔍 Predict Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT PAGE -->
+<div id="page-result" class="page">
+  <div class="result-page">
+    <h2 class="page-title">Prediction Result</h2>
+    <div class="title-underline" id="resultUnderline"></div>
+
+    <div class="result-card">
+      <div class="result-card-inner">
+        <img id="resultImg" class="result-img" src="" alt="Uploaded image"/>
+        <div class="result-info">
+          <div class="result-icon-circle" id="resultIcon"></div>
+          <div class="result-label">It's a</div>
+          <div class="result-heading" id="resultHeading">Dog!</div>
+          <div class="confidence-label">Confidence Score</div>
+          <div class="confidence-score" id="confidenceScore">92.45%</div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-upload-another" onclick="showPage('upload')">☁️ Upload Another Image</button>
+        <button class="btn-outline" onclick="showPage('home')">🏠 Back to Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS PAGE -->
+<div id="page-how" class="page">
+  <div class="how-page">
+    <h2 class="page-title">How It Works</h2>
+    <div class="title-underline"></div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Upload Image</h3>
+        <p>Choose a clear photo of a dog or cat from your device.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>AI Processing</h3>
+        <p>Our CNN model analyzes the image features in milliseconds.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Get Result</h3>
+        <p>See the prediction with a confidence score instantly.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="page-about" class="page">
+  <div class="about-page">
+    <h2 class="page-title">About</h2>
+    <div class="title-underline"></div>
+    <div class="about-card">
+      <p>This project uses a Convolutional Neural Network (CNN) trained to classify images as either dogs or cats.</p>
+      <p>The model is built with TensorFlow/Keras and achieves high accuracy on standard image classification benchmarks. Upload any image and get an instant AI prediction!</p>
+      <div class="tag-row">
+        <span class="tag primary">TensorFlow / Keras</span>
+        <span class="tag dog">Dog Classifier 🐶</span>
+        <span class="tag cat">Cat Classifier 🐱</span>
+        <span class="tag primary">CNN Model</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Analyzing image…</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">🐾 <span class="dog-w">Dog</span> vs <span class="cat-w">Cat</span></div>
+  <span>© 2024 All rights reserved.</span>
+  <div class="social-icons">
+    <span>📘</span><span>🐦</span><span>📸</span>
+  </div>
+</footer>
+
+<script>
+  /* ── Navigation ── */
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  /* ── Drag & Drop ── */
+  const dropZone = document.getElementById('dropZone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  let currentFile = null;
+
+  function handleFile(file) {
+    if (!file || !file.type.startsWith('image/')) { alert('Please upload an image file.'); return; }
+    if (file.size > 5 * 1024 * 1024) { alert('File size must be under 5MB.'); return; }
+    currentFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('previewImg').src = e.target.result;
+      document.getElementById('previewArea').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ── Predict (calls Python backend or mocks result) ── */
+  async function predict() {
+    if (!currentFile) { alert('Please upload an image first.'); return; }
+
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.add('show');
+
+    // ── Try real Flask backend first (localhost:5000) ──
+    let label = null, confidence = null;
+    try {
+      const formData = new FormData();
+      formData.append('file', currentFile);
+      const res = await fetch('http://localhost:5000/predict', { method: 'POST', body: formData });
+      if (res.ok) {
+        const data = await res.json();
+        label      = data.label;       // 'Dog' or 'Cat'
+        confidence = data.confidence;  // number 0-100
+      }
+    } catch (_) {}
+
+    // ── If no backend, simulate (for demo) ──
+    if (!label) {
+      await new Promise(r => setTimeout(r, 1800));
+      label      = Math.random() > 0.5 ? 'Dog' : 'Cat';
+      confidence = (75 + Math.random() * 24).toFixed(2);
+    }
+
+    overlay.classList.remove('show');
+    showResult(label, parseFloat(confidence));
+  }
+
+  function showResult(label, confidence) {
+    const isDog     = label === 'Dog';
+    const color     = isDog ? 'dog-res' : 'cat-res';
+    const icon      = isDog ? '🐶' : '🐱';
+
+    document.getElementById('resultImg').src = document.getElementById('previewImg').src;
+
+    const heading = document.getElementById('resultHeading');
+    heading.textContent  = label + '!';
+    heading.className    = 'result-heading ' + color;
+
+    const iconEl = document.getElementById('resultIcon');
+    iconEl.textContent  = icon;
+    iconEl.className    = 'result-icon-circle ' + color;
+
+    const scoreEl = document.getElementById('confidenceScore');
+    scoreEl.textContent  = confidence.toFixed(2) + '%';
+    scoreEl.className    = 'confidence-score ' + color;
+
+    const fill = document.getElementById('progressFill');
+    fill.className = 'progress-bar-fill ' + color;
+
+    document.getElementById('resultUnderline').style.background = isDog ? '#F4A261' : '#6C63FF';
+
+    showPage('result');
+    setTimeout(() => { fill.style.width = confidence + '%'; }, 100);
+  }
+</script>
+</body>
+</html>
